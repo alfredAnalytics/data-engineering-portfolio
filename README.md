@@ -10,7 +10,7 @@ I'm a BI developer and data analyst (SQL Server, Qlik Sense) moving into data en
 | # | Project | What it shows | Tools | Status |
 |---|---|---|---|---|
 | 01 | [SCD Type 2 load](01-sql-scd2-load/) | Keeping history in a dimension, idempotent loads, data quality checks | T-SQL, stored procedures | ✅ Done |
-| 02 | Python API ingestion | Pulling data from a public API, cleaning it, writing Parquet, logging, tests | Python, pandas, requests, pytest | 🔜 Next |
+| 02 | [Python ingestion](02-python-ingestion/) | Reading messy data, cleaning it, removing duplicates. Next: a public API, Parquet, logging, tests | Python, pandas, requests, pytest | 🚧 In progress |
 | 03 | Medallion pipeline on Databricks | Bronze → silver → gold with Delta tables, MERGE, a scheduled job | PySpark, Spark SQL, Delta Lake, Lakeflow Jobs | ⏳ Planned |
 | 04 | Incremental ingestion + data quality | Loading only new files, built-in data quality rules, SCD2 handled by the pipeline | Auto Loader, Lakeflow Declarative Pipelines | ⏳ Planned |
 | 05 | CI/CD for the pipeline | Pipeline code deployed from Git, automated tests on every change | Databricks Asset Bundles, GitHub Actions | ⏳ Planned |
