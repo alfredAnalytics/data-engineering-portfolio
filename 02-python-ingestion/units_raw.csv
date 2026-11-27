@@ -1,0 +1,8 @@
+unit_id,unit_type,market_rent
+101,1BR,1500
+102,1BR,1450
+102,1BR,1450
+201,2BR,1250
+202,2BR,abc
+203,2BR,
+301,3BR,1800
