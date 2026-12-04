@@ -1,6 +1,6 @@
 import pandas as pd
 
-from fetch_permits import clean_permits
+from fetch_permits import clean_permits, merge_permits
 
 
 def make_permit(permitnum, estprojectcost="1000", issueddate="2026-11-20T00:00:00.000"):
@@ -59,3 +59,23 @@ def test_keeps_only_selected_columns():
     clean = clean_permits(raw)
 
     assert "latitude" not in clean.columns
+
+
+def test_merge_keeps_new_version_and_adds_new_permits():
+    existing = clean_permits(pd.DataFrame([
+        make_permit("BP1"),
+        make_permit("BP2"),
+    ]))
+    existing["statuscurrent"] = "Issued Permit"
+
+    new = clean_permits(pd.DataFrame([
+        make_permit("BP2"),
+        make_permit("BP3"),
+    ]))
+    new["statuscurrent"] = "Completed"
+
+    combined = merge_permits(existing, new)
+
+    assert len(combined) == 3
+    bp2_status = combined.loc[combined["permitnum"] == "BP2", "statuscurrent"].iloc[0]
+    assert bp2_status == "Completed"
