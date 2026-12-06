@@ -16,6 +16,10 @@ I'm a BI developer and data analyst (SQL Server, Qlik Sense) moving into data en
 | 05 | CI/CD for the pipeline | Pipeline code deployed from Git, automated tests on every change | Databricks Asset Bundles, GitHub Actions | ⏳ Planned |
 | 06 | End-to-end: pipeline to dashboard | Gold tables feeding a dashboard, combining data engineering with BI | Databricks, BI tool | ⏳ Planned |
 
+## Reference notes
+
+- [T-SQL → Spark SQL cheat sheet](docs/tsql-to-sparksql.md): the differences that matter when moving SQL Server code to Databricks
+
 ## Data
 
 All projects use public or made-up data. No employer data is used.
