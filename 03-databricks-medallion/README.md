@@ -1,7 +1,7 @@
 - [x] Bronze: load the permits file into a Delta table, with ingest time and source file columns
 - [x] Silver: rename columns, convert dates, group statuses, flag odd rows, and run data checks
 - [x] Gold: summary tables for reporting
-- [ ] Run on a schedule
+- [x] Run as a Databricks job: bronze → silver → gold, each task waits for the one before it to succeed
 
 ## What I found when profiling the data
 
@@ -33,3 +33,7 @@ Both are checked against silver: the totals must match exactly (19,746 permits, 
 - New housing comes from two kinds of places. Suburbs (Rangeview, Huxley) build many houses at about 1.5 units per permit, issued in about 25 days. Inner-city areas (Beltline, Downtown East Village) build a few apartment buildings at 75–300 units per permit, which take 4–7 months to approve.
 - Manchester Industrial's 588 units from 2 permits looked odd, so I checked it against the detail: about $210,000 per unit, which fits a real apartment project.
 - Permits are loaded by issued date, so some 2026 permits were applied for in 2025.
+
+## Running as a job
+
+The three notebooks run as one Lakeflow Job (`job.yml`). If a silver check fails, the job stops before gold, so reports keep the last good data. I tested this by breaking the status mapping on purpose: silver failed with `AssertionError: Unknown status`, gold was skipped, and after the fix a repair run re-ran only silver and gold.
