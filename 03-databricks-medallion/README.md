@@ -1,6 +1,6 @@
 - [x] Bronze: load the permits file into a Delta table, with ingest time and source file columns
 - [x] Silver: rename columns, convert dates, group statuses, flag odd rows, and run data checks
-- [ ] Gold: summary tables for reporting
+- [x] Gold: summary tables for reporting
 - [ ] Run on a schedule
 
 ## What I found when profiling the data
@@ -18,3 +18,18 @@
 - No missing permit numbers
 - Every status maps to a group (new statuses go to "Unknown" and fail the check)
 - No negative days from application to issue
+
+## Gold tables
+
+| Table | One row means | Answers |
+|---|---|---|
+| `gold.permits_monthly` | one issue month + work class + status group | How many permits each month, and how many finished |
+| `gold.community_new_builds` | one community (new buildings only) | Where new housing is being built, and how long approvals take |
+
+Both are checked against silver: the totals must match exactly (19,746 permits, 9,610 new buildings).
+
+## What the data shows
+
+- New housing comes from two kinds of places. Suburbs (Rangeview, Huxley) build many houses at about 1.5 units per permit, issued in about 25 days. Inner-city areas (Beltline, Downtown East Village) build a few apartment buildings at 75–300 units per permit, which take 4–7 months to approve.
+- Manchester Industrial's 588 units from 2 permits looked odd, so I checked it against the detail: about $210,000 per unit, which fits a real apartment project.
+- Permits are loaded by issued date, so some 2026 permits were applied for in 2025.
