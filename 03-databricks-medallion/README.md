@@ -1,7 +1,7 @@
-- [x] Bronze: load the permits file into a Delta table, with ingest time and source file columns
-- [x] Silver: rename columns, convert dates, group statuses, flag odd rows, and run data checks
-- [x] Gold: summary tables for reporting
-- [x] Run as a Databricks job: bronze → silver → gold, each task waits for the one before it to succeed
+- [x] Bronze: fetch new permits from the City of Calgary API each run (watermark on issued date), land the raw JSON in a volume, and append it to a Delta table with every column as text
+- [x] Silver: convert types (after checking no values are lost), keep the latest version of each permit, group statuses, flag odd rows, and run data checks
+- [x] Gold: summary tables for reporting, checked against silver totals
+- [x] Run daily as a Databricks job: bronze → silver → gold
 
 ## What I found when profiling the data
 
@@ -10,6 +10,13 @@
 - `totalsqft` is missing for 75% of permits. Only new buildings record it, and only about half of those do. Missing values are left blank, not set to 0, so averages stay correct.
 - `permittypemapped` was dropped because it repeats `workclassgroup` exactly.
 - 31 permits have an issued date but a status of "In Review". They're kept and flagged, not deleted.
+
+## How bronze and silver work together
+
+- Bronze is **append-only** and keeps the raw API response as it arrived, including all the columns silver doesn't use. Each run also saves the original JSON file, so every load can be traced back to its source.
+- The fetch starts **on** the newest issued date already loaded, so permits added late to that day aren't missed. That means bronze can hold the same permit more than once.
+- Silver keeps **one row per permit**: the most recently received copy (`QUALIFY ROW_NUMBER()` by ingest time). A status change between runs replaces the old row.
+- Before converting types, silver checks that no filled-in value would turn NULL, so bad data can't be lost quietly.
 
 ## Silver checks (the notebook stops if any fail)
 
