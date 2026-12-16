@@ -74,20 +74,41 @@ else:
 
 # COMMAND ----------
 
-if rows:
-    raw = (
-        spark.read
-        .option("multiLine", True)
-        .option("primitivesAsString", True)
-        .json(file_path)
-        .withColumn("_ingested_at", F.current_timestamp())
-        .withColumn("_source_file", F.col("_metadata.file_path"))
-    )
+CHECKPOINT = "/Volumes/workspace/bronze/checkpoints/permits_raw"
 
-    raw.write.mode("append").option("mergeSchema", True).saveAsTable(TABLE)
+rows_before = spark.table(TABLE).count()
 
-    assert raw.count() == len(rows), "Rows in table don't match rows fetched"
-    print("Appended", raw.count(), "rows to", TABLE)
+stream = (
+    spark.readStream
+    .format("cloudFiles")
+    .option("cloudFiles.format", "json")
+    .option("multiLine", True)
+    .option("cloudFiles.schemaLocation", CHECKPOINT)
+    .load(LANDING)
+    .withColumn("_ingested_at", F.current_timestamp())
+    .withColumn("_source_file", F.col("_metadata.file_path"))
+)
+
+query = (
+    stream.writeStream
+    .option("checkpointLocation", CHECKPOINT)
+    .option("mergeSchema", True)
+    .trigger(availableNow=True)
+    .toTable(TABLE)
+)
+
+query.awaitTermination()
+
+rows_after = spark.table(TABLE).count()
+print("Rows before:", rows_before)
+print("Rows added: ", rows_after - rows_before)
+print("Rows after: ", rows_after)
+
+files_in_folder = len(dbutils.fs.ls(LANDING))
+files_in_table  = spark.table(TABLE).select("_source_file").distinct().count()
+print("Files in folder:", files_in_folder, "| in table:", files_in_table)
+
+assert files_in_table == files_in_folder, "Some files in the folder were not loaded"
 
 # COMMAND ----------
 
