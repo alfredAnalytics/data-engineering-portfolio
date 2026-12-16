@@ -70,7 +70,8 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC append to bronze
+# MAGIC append to bronze - autoloader
+# MAGIC
 
 # COMMAND ----------
 
@@ -109,17 +110,3 @@ files_in_table  = spark.table(TABLE).select("_source_file").distinct().count()
 print("Files in folder:", files_in_folder, "| in table:", files_in_table)
 
 assert files_in_table == files_in_folder, "Some files in the folder were not loaded"
-
-# COMMAND ----------
-
-# MAGIC %sql
-# MAGIC SELECT _source_file, COUNT(*) AS row_count, COUNT(DISTINCT permitnum) AS permits
-# MAGIC FROM workspace.bronze.permits_raw
-# MAGIC GROUP BY _source_file
-# MAGIC ORDER BY _source_file
-
-# COMMAND ----------
-
-# MAGIC %sql
-# MAGIC SELECT COUNT(*) AS rows, COUNT(DISTINCT permitnum) AS permits
-# MAGIC FROM workspace.bronze.permits_raw
