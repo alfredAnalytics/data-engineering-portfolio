@@ -44,3 +44,37 @@ Both are checked against silver: the totals must match exactly (19,746 permits, 
 ## Running as a job
 
 The three notebooks run as one Lakeflow Job (`job.yml`). If a silver check fails, the job stops before gold, so reports keep the last good data. I tested this by breaking the status mapping on purpose: silver failed with `AssertionError: Unknown status`, gold was skipped, and after the fix a repair run re-ran only silver and gold.
+
+
+
+## Version 2: Lakeflow Declarative Pipeline (current)
+
+The pipeline now runs as a declarative pipeline (`v2-declarative/`). The notebook version above is kept for reference.
+
+**Daily job:** `fetch` → `pipeline`
+1. `01_fetch_permits.py` calls the City of Calgary API (watermark on issued date) and saves the raw JSON file to a volume.
+2. `permits_declarative.sql` defines four tables, and Databricks works out the order from the queries:
+   - `bronze_permits`: streaming table that loads only new JSON files (`read_files` = Auto Loader in SQL)
+   - `silver_permits`: materialized view with types, one row per permit (`QUALIFY`) and status groups
+   - `gold_permits_monthly` and `gold_community_new_builds`: summary tables
+
+**Data quality with expectations on silver:**
+
+| Rule | If broken |
+|---|---|
+| Permit number present | Stop the run |
+| Issued on or after applied date | Drop the row |
+| Known status | Keep the row, count it |
+| Cost above zero (when filled in) | Keep the row, count it |
+
+**Version 1 vs Version 2:**
+
+| | Version 1 (notebooks) | Version 2 (declarative) |
+|---|---|---|
+| Code | 3 PySpark notebooks | 1 SQL file + a short fetch notebook |
+| Order of tables | Set by hand in the job | Worked out from the queries |
+| Loading new files | My own Auto Loader code and checkpoint | Handled by the streaming table |
+| Data checks | `assert`: all or nothing | Expectations: stop, drop or warn, with results kept for every run |
+| Unchanged tables | Rebuilt every run | Skipped ("No change") |
+
+Checks after switching: the first run fetched 59 permits and bronze loaded exactly 59. Gold totals match silver (20,410 permits; 9,931 new buildings).
