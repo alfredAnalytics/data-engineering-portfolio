@@ -5,25 +5,18 @@ resources:
       schedule:
         quartz_cron_expression: 0 0 6 * * ?
         timezone_id: America/Edmonton
-        pause_status: PAUSED
+        pause_status: UNPAUSED
       tasks:
-        - task_key: bronze
+        - task_key: fetch
           notebook_task:
-            notebook_path: /Workspace/Users/email/01_bronze_permits
+            notebook_path: /Workspace/Users/@gmail.com/01_fetch_permits
             source: WORKSPACE
-        - task_key: silver
+        - task_key: pipeline
           depends_on:
-            - task_key: bronze
-          notebook_task:
-            notebook_path: /Workspace/Users/email/02_silver_permits
-            source: WORKSPACE
-        - task_key: gold
-          depends_on:
-            - task_key: silver
-          notebook_task:
-            notebook_path: /Workspace/Users/email/03_gold_permits
-            source: WORKSPACE
+            - task_key: fetch
+          pipeline_task:
+            pipeline_id: 8ea80414-761a-4a8a-85be-9c8569500af4
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
-      parent_path: /Workspace/Users/email
+      parent_path: /Workspace/Users/@gmail.com
