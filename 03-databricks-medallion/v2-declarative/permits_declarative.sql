@@ -86,3 +86,29 @@ AS SELECT
 FROM silver_permits
 WHERE work_class = 'New'
 GROUP BY community;
+
+CREATE TEMPORARY VIEW permit_changes AS
+SELECT
+  permitnum,
+  statuscurrent,
+  workclassgroup,
+  communityname,
+  issueddate,
+  source_updated_at,
+  to_timestamp(
+    regexp_extract(_source_file, 'permits_([0-9]{8}_[0-9]{6})', 1),
+    'yyyyMMdd_HHmmss'
+  ) AS fetched_at
+FROM STREAM(bronze_permits);
+
+CREATE OR REFRESH STREAMING TABLE silver_permits_history
+COMMENT "Status history of each permit (SCD Type 2): one row per status, with when it started and ended";
+
+CREATE FLOW permits_history_flow
+AS AUTO CDC INTO silver_permits_history
+FROM STREAM(permit_changes)
+KEYS (permitnum)
+SEQUENCE BY fetched_at
+COLUMNS * EXCEPT (fetched_at)
+STORED AS SCD TYPE 2
+TRACK HISTORY ON statuscurrent;
