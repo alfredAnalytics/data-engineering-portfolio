@@ -1,6 +1,6 @@
 # 04: SCD Type 2 with a declarative pipeline
 
-Keeps the full status history of every City of Calgary building permit issued in 2026, using **AUTO CDC** in a Lakeflow Declarative Pipeline. It's the same pattern as the hand-written SCD2 load in [Project 01](../01-sql-scd2/), but the platform does the close-old-row and add-new-row work.
+Keeps the full status history of every City of Calgary building permit issued in 2026, using **AUTO CDC** in a Lakeflow Declarative Pipeline. It's the same pattern as the hand-written SCD2 load in [Project 01](../01-sql-scd2-load/), but the platform does the close-old-row and add-new-row work.
 
 The code is part of the Project 03 pipeline:
 - [`permits_declarative.sql`](../03-databricks-medallion/v2-declarative/permits_declarative.sql): the `permit_changes` view and the `silver_permits_history` table
